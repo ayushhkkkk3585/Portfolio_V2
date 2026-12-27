@@ -142,7 +142,7 @@ function NavbarContent({ pathname }: { pathname: string | null }) {
                   href={item.href}
                   onClick={(e) => handleNavClick(e, item.href)}
                   aria-current={active ? "page" : undefined}
-                  className={`relative inline-flex items-center py-1 font-sans text-[12px] font-medium uppercase tracking-[0.16em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#570b0b] focus-visible:ring-offset-4 focus-visible:ring-offset-[#e1dcc3] ${active
+                  className={`group relative inline-flex items-center py-1 font-sans text-[12px] font-medium uppercase tracking-[0.16em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#570b0b] focus-visible:ring-offset-4 focus-visible:ring-offset-[#e1dcc3] ${active
                       ? "text-[#570b0b]"
                       : "text-[#211c17]/75 hover:text-[#211c17]"
                     }`}
@@ -151,7 +151,9 @@ function NavbarContent({ pathname }: { pathname: string | null }) {
 
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-x-0 -bottom-0.5 h-[1.5px] origin-left bg-[#570b0b] transition-transform duration-200 ${active ? "scale-x-100" : "scale-x-0"
+                    className={`absolute inset-x-0 -bottom-0.5 h-[1.5px] origin-left bg-[#570b0b] transition-transform duration-200 ease-out motion-reduce:transition-none ${active
+                        ? "scale-x-100"
+                        : "scale-x-0 opacity-50 group-hover:scale-x-100"
                       }`}
                   />
                 </Link>
@@ -173,7 +175,7 @@ function NavbarContent({ pathname }: { pathname: string | null }) {
           }
           aria-expanded={menuOpen}
           aria-controls="mobile-nav-menu"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#211c17]/20 text-[#211c17] transition-colors hover:border-[#570b0b]/60 hover:text-[#570b0b] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#570b0b] md:hidden"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#211c17]/20 text-[#211c17] transition-all duration-150 hover:border-[#570b0b]/60 hover:text-[#570b0b] active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#570b0b] md:hidden"
         >
           {menuOpen ? (
             <X className="h-4 w-4" aria-hidden="true" />

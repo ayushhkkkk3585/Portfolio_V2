@@ -366,7 +366,7 @@ export default function VisualMasonry() {
                   type="button"
                   onClick={() => openAt(index)}
                   aria-label={`View ${item.title} fullscreen`}
-                  className="group relative block w-full cursor-zoom-in overflow-hidden rounded-md border border-[#211c17]/12 bg-[#f0eadd] text-left transition-transform duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#570b0b] focus-visible:ring-offset-2 focus-visible:ring-offset-[#e1dcc3] motion-reduce:transition-none"
+                  className="group relative block w-full cursor-zoom-in overflow-hidden rounded-md border border-[#211c17]/12 bg-[#f0eadd] text-left transition-transform duration-200 ease-out active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#570b0b] focus-visible:ring-offset-2 focus-visible:ring-offset-[#e1dcc3] motion-reduce:transition-none"
                 >
                   <Image
                     src={item.src}
@@ -413,9 +413,9 @@ export default function VisualMasonry() {
               closeLightbox();
             }}
             aria-label="Close image preview"
-            className="absolute right-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#f5efe0]/25 bg-[#211c17]/55 text-[#f5efe0] backdrop-blur-md transition-colors hover:border-[#f5efe0]/60 hover:bg-[#570b0b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5efe0] sm:right-6 sm:top-6"
+            className="group absolute right-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#f5efe0]/25 bg-[#211c17]/55 text-[#f5efe0] backdrop-blur-md transition-all duration-200 hover:border-[#f5efe0]/60 hover:bg-[#570b0b] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5efe0] sm:right-6 sm:top-6"
           >
-            <X className="h-4.5 w-4.5" aria-hidden="true" />
+            <X className="h-4.5 w-4.5 transition-transform duration-200 group-hover:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
           </button>
 
           {/* Previous button */}
@@ -426,9 +426,9 @@ export default function VisualMasonry() {
               showPrev();
             }}
             aria-label="Previous image"
-            className="absolute left-3 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#f5efe0]/25 bg-[#211c17]/55 text-[#f5efe0] backdrop-blur-md transition-colors hover:border-[#f5efe0]/60 hover:bg-[#570b0b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5efe0] sm:left-6 sm:h-11 sm:w-11"
+            className="group absolute left-3 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#f5efe0]/25 bg-[#211c17]/55 text-[#f5efe0] backdrop-blur-md transition-all duration-200 hover:border-[#f5efe0]/60 hover:bg-[#570b0b] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5efe0] sm:left-6 sm:h-11 sm:w-11"
           >
-            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            <ChevronLeft className="h-5 w-5 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
           </button>
 
           {/* Next button */}
@@ -439,9 +439,9 @@ export default function VisualMasonry() {
               showNext();
             }}
             aria-label="Next image"
-            className="absolute right-3 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#f5efe0]/25 bg-[#211c17]/55 text-[#f5efe0] backdrop-blur-md transition-colors hover:border-[#f5efe0]/60 hover:bg-[#570b0b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5efe0] sm:right-6 sm:h-11 sm:w-11"
+            className="group absolute right-3 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#f5efe0]/25 bg-[#211c17]/55 text-[#f5efe0] backdrop-blur-md transition-all duration-200 hover:border-[#f5efe0]/60 hover:bg-[#570b0b] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5efe0] sm:right-6 sm:h-11 sm:w-11"
           >
-            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            <ChevronRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
           </button>
 
           {/* Active artwork container */}

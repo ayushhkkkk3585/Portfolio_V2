@@ -169,13 +169,13 @@ export default function Footer({
                         type="button"
                         onClick={() => handleCopy(item)}
                         aria-label={`Copy ${item.label} email address`}
-                        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-[#211c17]/20 bg-[#e1dcc3]/80 px-3 font-sans text-[10px] font-medium uppercase tracking-[0.16em] text-[#211c17]/75 backdrop-blur-xs transition-colors hover:border-[#211c17]/50 hover:text-[#211c17] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#570b0b]"
+                        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-[#211c17]/20 bg-[#e1dcc3]/80 px-3 font-sans text-[10px] font-medium uppercase tracking-[0.16em] text-[#211c17]/75 backdrop-blur-xs transition-all duration-150 hover:border-[#211c17]/50 hover:text-[#211c17] active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#570b0b]"
                       >
                         {isCopied ? (
-                          <>
+                          <span className="inline-flex items-center gap-1.5 animate-in zoom-in-90 fade-in duration-150 motion-reduce:animate-none">
                             <Check className="h-3 w-3 text-[#570b0b]" />
-                            <span>Copied</span>
-                          </>
+                            <span className="text-[#570b0b]">Copied</span>
+                          </span>
                         ) : (
                           <>
                             <Copy className="h-3 w-3" />
@@ -298,10 +298,10 @@ export default function Footer({
               type="button"
               onClick={scrollToTop}
               aria-label="Back to top"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#f5efe0]/30 bg-[#211c17]/30 px-3 py-1 font-sans text-[10px] font-medium uppercase tracking-[0.16em] text-[#f5efe0] backdrop-blur-xs transition-colors hover:border-[#f5efe0]/70 hover:bg-[#211c17]/55 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#f5efe0]"
+              className="group inline-flex items-center gap-1.5 rounded-full border border-[#f5efe0]/30 bg-[#211c17]/30 px-3 py-1 font-sans text-[10px] font-medium uppercase tracking-[0.16em] text-[#f5efe0] backdrop-blur-xs transition-all duration-200 hover:border-[#f5efe0]/70 hover:bg-[#211c17]/55 active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#f5efe0]"
             >
               <span>Top</span>
-              <ArrowUp className="h-3 w-3" />
+              <ArrowUp className="h-3 w-3 transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
             </button>
           </div>
         </div>

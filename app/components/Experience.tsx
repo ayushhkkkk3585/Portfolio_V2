@@ -173,15 +173,15 @@ export default function Experience({ items = EXPERIENCES }: ExperienceProps) {
                   {/* Role & Company */}
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                      <h3 className="font-sans text-[17px] font-bold leading-[1.2] tracking-[-0.02em] text-[#211c17] transition-colors group-hover:text-[#570b0b] sm:text-[19px]">
+                      <h3 className="font-sans text-[17px] font-bold leading-[1.2] tracking-[-0.02em] text-[#211c17] transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-[#570b0b] motion-reduce:transition-none sm:text-[19px]">
                         {item.role}
                       </h3>
                       {item.current && (
-                        <span className="inline-flex items-center gap-1 font-sans text-[10px] font-medium uppercase tracking-[0.14em] text-[#570b0b]">
-                          <span
-                            className="h-1.5 w-1.5 rounded-full bg-[#570b0b]"
-                            aria-hidden="true"
-                          />
+                        <span className="inline-flex items-center gap-1.5 font-sans text-[10px] font-medium uppercase tracking-[0.14em] text-[#570b0b]">
+                          <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
+                            <span className="absolute inline-flex h-full w-full rounded-full bg-[#570b0b] motion-safe:animate-[status-pulse_2.4s_cubic-bezier(0,0,0.2,1)_infinite]" />
+                            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#570b0b]" />
+                          </span>
                           Present
                         </span>
                       )}
