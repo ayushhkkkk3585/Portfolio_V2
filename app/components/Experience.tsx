@@ -123,7 +123,7 @@ export default function Experience({ items = EXPERIENCES }: ExperienceProps) {
               className="h-2 w-2 rounded-full bg-[#570b0b]"
               aria-hidden="true"
             />
-            <span className="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-[#211c17]/60">
+            <span className="font-sans text-[11px] font-medium uppercase tracking-[0.1em] text-[#211c17]/60">
               Career · Ledger
             </span>
           </div>

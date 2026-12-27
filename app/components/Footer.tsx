@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import React, { useState, useSyncExternalStore } from "react";
 import { ArrowUp, ArrowUpRight, Check, Copy, Mail } from "lucide-react";
 
@@ -24,12 +25,12 @@ const DEFAULT_EMAILS: EmailContact[] = [
   {
     id: "personal",
     label: "Personal",
-    address: "ayushkhalate@gmail.com",
+    address: "ayushkhalate04@gmail.com",
   },
   {
     id: "work",
-    label: "Engineering",
-    address: "hello@ayushkhalate.dev",
+    label: "Engineering/Design",
+    address: "ayushkcreates21@gmail.com",
   },
 ];
 
@@ -38,8 +39,8 @@ const DEFAULT_SOCIALS: SocialLink[] = [
     id: "github",
     index: "01",
     name: "GitHub",
-    handle: "@ayushkhalate",
-    href: "https://github.com/ayushkhalate",
+    handle: "@ayushhkkkk3585",
+    href: "https://github.com/ayushhkkkk3585",
   },
   {
     id: "linkedin",
@@ -52,15 +53,15 @@ const DEFAULT_SOCIALS: SocialLink[] = [
     id: "x",
     index: "03",
     name: "X / Twitter",
-    handle: "@ayushkhalate",
-    href: "https://x.com/ayushkhalate",
+    handle: "@Ayuzh__",
+    href: "https://x.com/Ayuzh__",
   },
   {
     id: "instagram",
     index: "04",
     name: "Instagram",
-    handle: "@ayushkhalate",
-    href: "https://instagram.com/ayushkhalate",
+    handle: "@ayushk_creates",
+    href: "https://www.instagram.com/ayushk_creates/",
   },
 ];
 
@@ -113,8 +114,8 @@ export default function Footer({
                 className="h-2 w-2 rounded-full bg-[#570b0b]"
                 aria-hidden="true"
               />
-              <span className="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-[#211c17]/60">
-                V · Correspondence
+              <span className="font-sans text-[11px] font-medium uppercase tracking-[0.1em] text-[#211c17]/60">
+                Bruh contact me ASAP
               </span>
             </div>
 
@@ -129,8 +130,7 @@ export default function Footer({
             </h2>
 
             <p className="mt-5 max-w-md font-sans text-sm font-normal leading-relaxed text-[#211c17]/70 sm:text-[15px]">
-              Open to thoughtful conversations around frontend craft, distributed
-              systems, and software built with care. Drop a note anytime.
+              I like to create that&apos;s why I do what I do. If you have a project, an idea, or just want to say hi, feel free to reach out. I&apos;m always open to new opportunities and collaborations.
             </p>
 
             {/* Email Addresses */}
@@ -274,24 +274,24 @@ export default function Footer({
               aria-label="Footer navigation"
               className="flex items-center gap-5 font-serif text-[15px] text-[#f5efe0]/90"
             >
-              <a
-                href="#home"
+              <Link
+                href="/"
                 className="transition-opacity hover:opacity-60"
               >
                 Home
-              </a>
-              <a
-                href="#credo"
+              </Link>
+              <Link
+                href="/#credo"
                 className="transition-opacity hover:opacity-60"
               >
                 Credo
-              </a>
-              <a
-                href="#experience"
+              </Link>
+              <Link
+                href="/#experience"
                 className="transition-opacity hover:opacity-60"
               >
                 Experience
-              </a>
+              </Link>
             </nav>
 
             <button
