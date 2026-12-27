@@ -1,11 +1,33 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Renderer, Program, Mesh, Triangle, Plane, Texture, RenderTarget } from 'ogl';
 
-const photo = id => `https://images.unsplash.com/${id}?w=1200&q=80&auto=format&fit=max`;
+export interface FlexCarouselItem {
+  src: string;
+  alt?: string;
+  title?: string;
+  subtitle?: string;
+}
 
-const DEFAULT_ITEMS = [
+type CurlMode = 'twist' | 'rise' | 'fall';
+
+interface BendPreset {
+  lensWidth: number;
+  lensHeight: number;
+  tilt: number;
+  roundness: number;
+  bend: number;
+  reach: number;
+  curl: CurlMode;
+  dispersion: number;
+  liquid: number;
+  followCursor: boolean;
+}
+
+const photo = (id: string) => `https://images.unsplash.com/${id}?w=1200&q=80&auto=format&fit=max`;
+
+const DEFAULT_ITEMS: FlexCarouselItem[] = [
   {
     src: photo('photo-1737071371043-761e02b1ef95'),
     alt: 'An iridescent chrome sculpture of a head',
@@ -89,7 +111,7 @@ const BEND_PRESETS = {
     liquid: 0,
     followCursor: false
   }
-};
+} satisfies Record<string, BendPreset>;
 
 const STYLE = `
 @keyframes flex-carousel-title { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
@@ -101,11 +123,120 @@ const TAPS = 12;
 const PIXEL_BUDGET = 4.5e6;
 const INTRO_DURATION = { rise: 2.1, bloom: 1.6, spin: 2.2, deal: 1.5, fade: 0.35 };
 
-const wrap = (value, size) => ((((value + size / 2) % size) + size) % size) - size / 2;
-const clamp01 = value => Math.min(Math.max(value, 0), 1);
-const easeOut = value => 1 - Math.pow(1 - clamp01(value), 3);
-const easeOutQuint = value => 1 - Math.pow(1 - clamp01(value), 5);
-const easeInOut = value => {
+type PresetKey = keyof typeof BEND_PRESETS;
+type IntroKind = keyof typeof INTRO_DURATION | 'none';
+type FitMode = 'natural' | keyof typeof FIT_ASPECT;
+
+export interface FlexCarouselProps {
+  items?: FlexCarouselItem[];
+  preset?: PresetKey;
+  intro?: IntroKind;
+  cardHeight?: number;
+  gap?: number;
+  radius?: number;
+  fit?: FitMode;
+  lensWidth?: number | null;
+  lensHeight?: number | null;
+  tilt?: number | null;
+  roundness?: number | null;
+  bend?: number | null;
+  reach?: number | null;
+  curl?: CurlMode | null;
+  dispersion?: number | null;
+  liquid?: number | null;
+  followCursor?: boolean | null;
+  squeeze?: number;
+  focusOnClick?: boolean;
+  autoplay?: boolean;
+  interval?: number;
+  captions?: boolean;
+  captureWheel?: boolean;
+  onChange?: (index: number, item: FlexCarouselItem) => void;
+  onSelect?: (index: number, item: FlexCarouselItem) => void;
+  className?: string;
+  style?: CSSProperties;
+}
+
+interface CarouselSettings {
+  intro: IntroKind;
+  cardHeight: number;
+  gap: number;
+  radius: number;
+  fit: FitMode;
+  lensWidth: number;
+  lensHeight: number;
+  tilt: number;
+  roundness: number;
+  bend: number;
+  reach: number;
+  curl: CurlMode;
+  dispersion: number;
+  liquid: number;
+  followCursor: boolean;
+  squeeze: number;
+  focusOnClick: boolean;
+  autoplay: boolean;
+  interval: number;
+  captureWheel: boolean;
+}
+
+interface CarouselEngine {
+  wake: () => void;
+  setItems: (next: FlexCarouselItem[]) => void;
+}
+
+interface CarouselSlot {
+  item: FlexCarouselItem;
+  index: number;
+  texture: Texture;
+  aspect: number;
+  loaded: boolean;
+  failed: boolean;
+  ready: number;
+  color: [number, number, number];
+  image: [number, number];
+  dispose: () => void;
+}
+
+interface CarouselMetrics {
+  cardH: number;
+  widths: number[];
+  centers: number[];
+  gap: number;
+  loop: number;
+}
+
+interface CardInstance {
+  index: number;
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+}
+
+interface PointerSample {
+  x: number;
+  t: number;
+}
+
+interface CardEffect {
+  alpha: number;
+  x: number;
+  y: number;
+  scale: number;
+}
+
+interface IntroEffects {
+  sceneAlpha: number;
+  strength: number;
+  card: ((rel: number) => CardEffect) | null;
+}
+
+const wrap = (value: number, size: number) => ((((value + size / 2) % size) + size) % size) - size / 2;
+const clamp01 = (value: number) => Math.min(Math.max(value, 0), 1);
+const easeOut = (value: number) => 1 - Math.pow(1 - clamp01(value), 3);
+const easeOutQuint = (value: number) => 1 - Math.pow(1 - clamp01(value), 5);
+const easeInOut = (value: number) => {
   const t = clamp01(value);
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 };
@@ -242,7 +373,7 @@ void main() {
 }
 `;
 
-const Digits = ({ value }) => (
+const Digits = ({ value }: { value: number }) => (
   <span className="inline-flex">
     {String(value)
       .padStart(2, '0')
@@ -292,18 +423,22 @@ const FlexCarousel = ({
   onSelect,
   className = '',
   style
-}) => {
-  const containerRef = useRef(null);
-  const settingsRef = useRef(null);
-  const itemsRef = useRef(items);
-  const engineRef = useRef(null);
-  const callbacksRef = useRef({ onChange, onSelect });
+}: FlexCarouselProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const settingsRef = useRef<CarouselSettings | null>(null);
+  const itemsRef = useRef<FlexCarouselItem[]>(items);
+  const engineRef = useRef<CarouselEngine | null>(null);
+  const callbacksRef = useRef<{
+    onChange?: FlexCarouselProps['onChange'];
+    onSelect?: FlexCarouselProps['onSelect'];
+  }>({ onChange, onSelect });
   const [active, setActive] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
 
-  const base = BEND_PRESETS[preset] || BEND_PRESETS.liquid;
-  const pick = (value, key) => (value === undefined || value === null ? base[key] : value);
+  const base: BendPreset = BEND_PRESETS[preset] || BEND_PRESETS.liquid;
+  const pick = <K extends keyof BendPreset>(value: BendPreset[K] | null | undefined, key: K): BendPreset[K] =>
+    value === undefined || value === null ? base[key] : value;
 
   const list = items && items.length ? items : DEFAULT_ITEMS;
   const itemsKey = list.map(item => item.src).join('|');
@@ -425,7 +560,7 @@ const FlexCarousel = ({
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const anisotropy = renderer.getExtension('EXT_texture_filter_anisotropic') ? 8 : 0;
 
-    let slots = [];
+    let slots: CarouselSlot[] = [];
     let width = 1;
     let height = 1;
     let pos = 0;
@@ -444,14 +579,26 @@ const FlexCarousel = ({
     let hasFocus = false;
     let deform = 0;
     let deformVel = 0;
-    let layout = null;
+    let layout: CarouselMetrics | null = null;
     let resnap = false;
     let hover = '';
     let lift = 1;
     let energy = 0;
     let lastPos = 0;
     const lens = { x: 0, y: 0, vx: 0, vy: 0, ready: false };
-    const pointer = {
+    const pointer: {
+      x: number;
+      y: number;
+      over: boolean;
+      down: boolean;
+      id: number;
+      startX: number;
+      startY: number;
+      startPos: number;
+      dragging: boolean;
+      touch: boolean;
+      samples: PointerSample[];
+    } = {
       x: 0,
       y: 0,
       over: false,
@@ -464,18 +611,24 @@ const FlexCarousel = ({
       touch: false,
       samples: []
     };
-    const introState = { kind: 'none', t: 0, running: false, done: false, readyAt: 0 };
+    const introState: { kind: IntroKind; t: number; running: boolean; done: boolean; readyAt: number } = {
+      kind: 'none',
+      t: 0,
+      running: false,
+      done: false,
+      readyAt: 0
+    };
     const focus = { index: -1, pending: -1, t: 0, v: 0, target: 0 };
-    let instances = [];
+    let instances: CardInstance[] = [];
 
-    const loadSlot = (item, index) => {
+    const loadSlot = (item: FlexCarouselItem, index: number): CarouselSlot => {
       const texture = new Texture(gl, {
         generateMipmaps: true,
         minFilter: gl.LINEAR_MIPMAP_LINEAR,
         magFilter: gl.LINEAR,
         anisotropy
       });
-      const slot = {
+      const slot: CarouselSlot = {
         item,
         index,
         texture,
@@ -504,13 +657,13 @@ const FlexCarousel = ({
           if (ctx) {
             ctx.drawImage(image, 0, 0, 8, 8);
             const data = ctx.getImageData(0, 0, 8, 8).data;
-            const avg = [0, 0, 0];
+            const avg: [number, number, number] = [0, 0, 0];
             for (let i = 0; i < data.length; i += 4) {
               avg[0] += data[i];
               avg[1] += data[i + 1];
               avg[2] += data[i + 2];
             }
-            slot.color = avg.map(v => v / 64 / 255);
+            slot.color = [avg[0] / 64 / 255, avg[1] / 64 / 255, avg[2] / 64 / 255];
           }
         } catch {
           slot.color = [0.5, 0.5, 0.5];
@@ -534,7 +687,7 @@ const FlexCarousel = ({
       return slot;
     };
 
-    const setItems = next => {
+    const setItems = (next: FlexCarouselItem[]) => {
       slots.forEach(slot => slot.dispose());
       slots = next.map(loadSlot);
       activeIndex = -1;
@@ -550,11 +703,11 @@ const FlexCarousel = ({
       start();
     };
 
-    const metrics = s => {
+    const metrics = (s: CarouselSettings): CarouselMetrics => {
       const cardH = Math.max(24, s.cardHeight * height);
-      const fixed = FIT_ASPECT[s.fit];
+      const fixed = s.fit === 'natural' ? 0 : FIT_ASPECT[s.fit];
       const widths = slots.map(slot => (fixed || slot.aspect) * cardH);
-      const centers = [];
+      const centers: number[] = [];
       let cursor = 0;
       for (let i = 0; i < widths.length; i++) {
         centers.push(cursor + widths[i] / 2);
@@ -563,7 +716,7 @@ const FlexCarousel = ({
       return { cardH, widths, centers, gap: s.gap, loop: Math.max(cursor, 1) };
     };
 
-    const nearest = (m, at) => {
+    const nearest = (m: CarouselMetrics, at: number) => {
       let best = 0;
       let bestDist = Infinity;
       for (let i = 0; i < m.centers.length; i++) {
@@ -576,19 +729,19 @@ const FlexCarousel = ({
       return best;
     };
 
-    const snapPoint = (m, at) => {
+    const snapPoint = (m: CarouselMetrics, at: number) => {
       const i = nearest(m, at);
       return at + wrap(m.centers[i] - at, m.loop);
     };
 
-    const remap = (from, to, at) => {
+    const remap = (from: CarouselMetrics, to: CarouselMetrics, at: number) => {
       const i = nearest(from, at);
       const offset = wrap(at - from.centers[i], from.loop);
       const cycles = Math.round((at - offset - from.centers[i]) / from.loop);
       return cycles * to.loop + to.centers[i] + offset * (to.widths[i] / from.widths[i]);
     };
 
-    const step = (m, delta) => {
+    const step = (m: CarouselMetrics, delta: number) => {
       let at = snapPoint(m, goal);
       let index = nearest(m, at);
       const n = m.centers.length;
@@ -607,7 +760,7 @@ const FlexCarousel = ({
       start();
     };
 
-    const goTo = (m, index) => {
+    const goTo = (m: CarouselMetrics, index: number) => {
       const i = ((index % m.centers.length) + m.centers.length) % m.centers.length;
       goal = goal + wrap(m.centers[i] - goal, m.loop);
       mode = 'spring';
@@ -615,7 +768,7 @@ const FlexCarousel = ({
       start();
     };
 
-    const openFocus = index => {
+    const openFocus = (index: number) => {
       focus.index = index;
       focus.pending = -1;
       focus.target = 1;
@@ -638,9 +791,9 @@ const FlexCarousel = ({
       if (introState.running) introState.t = 1;
     };
 
-    const introEffects = () => {
+    const introEffects = (): IntroEffects => {
       const t = introState.running ? introState.t : introState.done ? 1 : 0;
-      const e = { sceneAlpha: 1, strength: 1, card: null };
+      const e: IntroEffects = { sceneAlpha: 1, strength: 1, card: null };
       if (!introState.done && !introState.running) {
         e.sceneAlpha = 0;
         e.strength = 0;
@@ -684,9 +837,9 @@ const FlexCarousel = ({
       return e;
     };
 
-    const beginIntro = (s, m) => {
+    const beginIntro = (s: CarouselSettings, m: CarouselMetrics) => {
       const kind = reducedMotion && s.intro !== 'none' ? 'fade' : s.intro;
-      introState.kind = INTRO_DURATION[kind] ? kind : 'none';
+      introState.kind = kind !== 'none' && INTRO_DURATION[kind] ? kind : 'none';
       introState.running = introState.kind !== 'none';
       introState.done = !introState.running;
       introState.t = 0;
@@ -715,7 +868,7 @@ const FlexCarousel = ({
       start();
     };
 
-    const frame = now => {
+    const frame = (now: number) => {
       raf = 0;
       if (resizePending) {
         resizePending = false;
@@ -756,7 +909,8 @@ const FlexCarousel = ({
         }
       }
       if (introState.running) {
-        introState.t = Math.min(1, introState.t + dt / (INTRO_DURATION[introState.kind] || 1));
+        const duration = introState.kind === 'none' ? 1 : INTRO_DURATION[introState.kind];
+        introState.t = Math.min(1, introState.t + dt / (duration || 1));
         if (introState.t >= 1) {
           introState.running = false;
           introState.done = true;
@@ -1005,12 +1159,12 @@ const FlexCarousel = ({
       raf = requestAnimationFrame(frame);
     };
 
-    const localPoint = e => {
+    const localPoint = (e: PointerEvent) => {
       const rect = container.getBoundingClientRect();
       return [e.clientX - rect.left, e.clientY - rect.top];
     };
 
-    const onPointerDown = e => {
+    const onPointerDown = (e: PointerEvent) => {
       if (e.button !== undefined && e.button > 0) return;
       skipIntro();
       const [x, y] = localPoint(e);
@@ -1033,7 +1187,7 @@ const FlexCarousel = ({
       start();
     };
 
-    const onPointerMove = e => {
+    const onPointerMove = (e: PointerEvent) => {
       const [x, y] = localPoint(e);
       pointer.x = x;
       pointer.y = y;
@@ -1073,7 +1227,7 @@ const FlexCarousel = ({
       start();
     };
 
-    const onPointerUp = e => {
+    const onPointerUp = (e: PointerEvent) => {
       if (!pointer.down || e.pointerId !== pointer.id) return;
       pointer.down = false;
       container.removeAttribute('data-dragging');
@@ -1131,7 +1285,7 @@ const FlexCarousel = ({
       start();
     };
 
-    const onWheel = e => {
+    const onWheel = (e: WheelEvent) => {
       const s = settingsRef.current;
       if (!s || e.ctrlKey) return;
       let dx = e.deltaX;
@@ -1154,7 +1308,7 @@ const FlexCarousel = ({
       start();
     };
 
-    const onKeyDown = e => {
+    const onKeyDown = (e: KeyboardEvent) => {
       const s = settingsRef.current;
       if (!s) return;
       const m = metrics(s);
@@ -1259,7 +1413,7 @@ const FlexCarousel = ({
     <div
       ref={containerRef}
       className={`relative bg-[#e1dcc3] h-full w-full cursor-grab touch-pan-y select-none overflow-hidden overscroll-contain outline-none [-webkit-tap-highlight-color:transparent] focus-visible:shadow-[inset_0_0_0_2px_rgba(128,128,140,0.55)] data-[hover=open]:cursor-zoom-in data-[hover=close]:cursor-zoom-out data-[dragging]:cursor-grabbing ${className}`.trim()}
-      style={{ ...style, '--flex-carousel-half': `${Math.min(Math.max(cardHeight, 0.05), 1) * 50}%` }}
+      style={{ ...style, '--flex-carousel-half': `${Math.min(Math.max(cardHeight, 0.05), 1) * 50}%` } as CSSProperties}
       role="region"
       aria-roledescription="carousel"
       aria-label="Image carousel"
