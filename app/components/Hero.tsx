@@ -1,55 +1,8 @@
-"use client";
-
-import { useState } from "react";
 import Image from "next/image";
 
 export default function Hero() {
-    const [menuOpen, setMenuOpen] = useState(false);
-
     return (
         <section className="relative z-20 min-h-[100svh] w-full overflow-x-clip bg-[#e1dcc3] text-[#211c17]">
-
-            {/* Navigation */}
-            <nav className="absolute left-0 top-0 z-30 flex w-full items-center justify-between px-5 py-5 md:px-12 md:py-7">
-
-                <a href="#" className="flex items-center gap-2.5">
-                    <span className="h-7 w-7 rounded-full bg-[#570b0b] md:h-[30px] md:w-[30px]" />
-                    <span className="font-sans text-sm font-medium tracking-[-0.015em] md:text-[15px]">
-                        U good bruh?
-                    </span>
-                </a>
-
-                {/* Desktop navigation */}
-                <div className="hidden items-center gap-9 font-sans text-[13px] font-medium tracking-[0.14em] md:flex">
-                    <a href="#home" className="transition-opacity hover:opacity-50">
-                        Home
-                    </a>
-                    <a href="#about" className="transition-opacity hover:opacity-50">
-                        About
-                    </a>
-                    <a href="#contact" className="transition-opacity hover:opacity-50">
-                        Contact
-                    </a>
-                </div>
-
-                {/* Mobile menu */}
-                <button
-                    onClick={() => setMenuOpen(!menuOpen)}
-                    aria-label="Toggle navigation"
-                    aria-expanded={menuOpen}
-                    className="text-xl md:hidden"
-                >
-                    {menuOpen ? "×" : "≡"}
-                </button>
-
-                {menuOpen && (
-                    <div className="absolute right-5 top-16 flex min-w-32 flex-col gap-4 rounded-sm bg-[#e1dcc3] p-5 font-sans text-xs font-medium uppercase tracking-[0.14em] shadow-md md:hidden">
-                        <a href="#home" onClick={() => setMenuOpen(false)}>Home</a>
-                        <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
-                        <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
-                    </div>
-                )}
-            </nav>
 
             {/* Hero text */}
             <div

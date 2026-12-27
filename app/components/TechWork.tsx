@@ -1,31 +1,11 @@
-import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Code2 } from "lucide-react";
+import { Code2 } from "lucide-react";
 
 export default function TechWork() {
   return (
-    <main className="min-h-screen w-full bg-[#e1dcc3] px-5 py-10 text-[#211c17] md:px-12 md:py-14">
+    <main className="min-h-screen w-full bg-[#e1dcc3] px-5 pt-24 pb-14 text-[#211c17] md:px-12 md:pt-32 md:pb-20">
       <div className="mx-auto w-full max-w-5xl">
-        {/* Top bar */}
-        <nav className="flex items-center justify-between border-b border-[#211c17]/15 pb-6">
-          <Link
-            href="/"
-            className="group inline-flex items-center gap-2 font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-[#211c17]/70 transition-colors hover:text-[#570b0b]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" />
-            <span>Back to home</span>
-          </Link>
-
-          <Link
-            href="/work/visuals"
-            className="group inline-flex items-center gap-1.5 font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-[#211c17]/60 transition-colors hover:text-[#570b0b]"
-          >
-            <span>Creative / Visuals</span>
-            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </Link>
-        </nav>
-
         {/* Header */}
-        <header className="mt-14 md:mt-20">
+        <header>
           <div className="mb-5 flex items-center gap-2.5">
             <span
               className="h-2 w-2 rounded-full bg-[#570b0b]"
