@@ -1,10 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Code2, Sparkles } from "lucide-react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { ArrowUpRight, Code2, Frame } from "lucide-react";
 import Folder from "@/components/Folder";
+import RevealLine from "./motion/RevealLine";
+import { EASE_EDITORIAL, EASE_MICRO, VIEWPORT_ONCE } from "./motion/tokens";
 
 interface WorkPageItem {
   id: "tech" | "visuals";
@@ -45,7 +48,7 @@ const ATLAS_PALM_REST_Y_RATIO = 0.115; // bottom of folder rests at 11.5% down
 const ATLAS_LOWER_OVERFLOW_RATIO = 0.11; // rounded stone plinth flows into lower section
 
 function FolderPageCard({ item }: { item: WorkPageItem }) {
-  const Icon = item.icon === "tech" ? Code2 : Sparkles;
+  const Icon = item.icon === "tech" ? Code2 : Frame;
 
   return (
     <div
@@ -140,8 +143,15 @@ function FolderPageCard({ item }: { item: WorkPageItem }) {
 
 export default function ProjectSection() {
   const router = useRouter();
+  const stageRef = useRef<HTMLDivElement>(null);
   const [folderSize, setFolderSize] = useState(0.9);
   const [isOpen, setIsOpen] = useState(false);
+
+  const { scrollYProgress } = useScroll({
+    target: stageRef,
+    offset: ["start end", "end start"],
+  });
+  const stageY = useTransform(scrollYProgress, [0, 1], [16, -12]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(min-width: 768px)");
@@ -177,43 +187,59 @@ export default function ProjectSection() {
     <section
       id="work"
       aria-labelledby="work-heading"
-      className="relative z-20 w-full  bg-[#e1dcc3] pt-20 pb-0 text-[#211c17] md:pt-28"
+      className="relative z-20 w-full bg-[#e1dcc3] pt-20 pb-0 text-[#211c17] md:pt-28"
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col items-center px-5 md:px-12">
         {/* Section Heading */}
         <header className="w-full text-center">
-          <div className="mb-5 flex items-center justify-center gap-2.5">
-            <span
-              className="h-2 w-2 rounded-full bg-[#570b0b]"
-              aria-hidden="true"
-            />
-            <span className="font-sans text-[11px] font-medium uppercase tracking-[0.1em] text-[#211c17]/60">
-              Archive · Work
-            </span>
-          </div>
+          <motion.p
+            initial={{ opacity: 0, y: 8 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_ONCE}
+            transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
+            className="mb-5 font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-[#211c17]/55"
+          >
+            Work
+          </motion.p>
 
           <h2
             id="work-heading"
-            className="font-sans text-[42px] font-medium leading-[1.02] tracking-[-0.035em] text-[#211c17] sm:text-[52px] lg:text-[62px]"
+            className="font-sans text-[42px] font-medium leading-[1.02] tracking-[-0.03em] text-[#211c17] sm:text-[52px] lg:text-[62px]"
           >
-            Selected{" "}
-            <span className="font-serif italic font-normal tracking-[-0.015em] underline decoration-[#570b0b]/60 decoration-[1.5px] underline-offset-[6px]">
-              Work
-            </span>
+            <RevealLine delay={0.06} className="pb-1.5 -mb-1.5">
+              Selected{" "}
+              <span className="font-serif italic font-normal tracking-[-0.015em]">
+                Work
+              </span>
+            </RevealLine>
           </h2>
 
-          <p className="mx-auto mt-4 max-w-md font-sans text-sm font-normal leading-relaxed text-[#211c17]/65 sm:text-[15px]">
+          <motion.p
+            initial={{ opacity: 0, y: 8 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_ONCE}
+            transition={{ duration: 0.55, delay: 0.16, ease: EASE_EDITORIAL }}
+            className="mx-auto mt-4 max-w-md font-sans text-sm font-normal leading-relaxed text-[#211c17]/65 sm:text-[15px]"
+          >
             {isOpen
-              ? "Select a page to explore tech engineering or creative visuals."
-              : "Open the dossier he holds to explore Tech and Creative / Visuals."}
-          </p>
+              ? "Pick a sheet inside to browse."
+              : "Click the folder to browse engineering and visual work."}
+          </motion.p>
 
           {/* Accessible direct links */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-[#211c17]/65">
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_ONCE}
+            transition={{ duration: 0.55, delay: 0.24, ease: EASE_EDITORIAL }}
+            className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-[#211c17]/65"
+          >
             {WORK_PAGES.map((item) => (
-              <button
+              <motion.button
                 key={item.id}
                 type="button"
+                whileTap={{ scale: 0.96 }}
+                transition={{ duration: 0.14, ease: EASE_MICRO }}
                 onClick={() => router.push(item.href)}
                 className="group inline-flex items-center gap-1.5 transition-colors hover:text-[#570b0b] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#570b0b]"
               >
@@ -221,21 +247,23 @@ export default function ProjectSection() {
                 <span className="underline decoration-[#211c17]/25 underline-offset-4 transition-colors group-hover:decoration-[#570b0b]">
                   {item.title}
                 </span>
-                <ArrowUpRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </button>
+                <ArrowUpRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
+              </motion.button>
             ))}
-          </div>
+          </motion.div>
         </header>
       </div>
 
       {/* Atlas + Folder Stage — centered and mathematically locked to palm coordinates.
           Negative bottom margin lets the rounded stone plinth flow cleanly into the section below. */}
-      <div
-        className="relative flex w-full justify-center"
+      <motion.div
+        ref={stageRef}
         style={{
+          y: stageY,
           paddingTop: `${stageTopSpace}px`,
           marginBottom: `-${lowerOverflow}px`,
         }}
+        className="relative flex w-full justify-center will-change-transform"
       >
         <div
           className="relative shrink-0"
@@ -305,7 +333,7 @@ export default function ProjectSection() {
             }}
           />
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

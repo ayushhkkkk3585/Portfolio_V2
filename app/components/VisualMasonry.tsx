@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { EASE_EDITORIAL, EASE_LINE, EASE_MICRO } from "./motion/tokens";
 
 export interface VisualItem {
   id: string;
@@ -279,6 +281,7 @@ const INDEX_BY_ID = new Map(FLAT_VISUALS.map((item, i) => [item.id, i]));
 
 export default function VisualMasonry() {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [direction, setDirection] = useState(0);
   const triggerRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const lastTriggerRef = useRef<number | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -288,6 +291,7 @@ export default function VisualMasonry() {
 
   const openAt = useCallback((index: number) => {
     lastTriggerRef.current = index;
+    setDirection(0);
     setSelectedIndex(index);
   }, []);
 
@@ -302,12 +306,14 @@ export default function VisualMasonry() {
   }, []);
 
   const showPrev = useCallback(() => {
+    setDirection(-1);
     setSelectedIndex((prev) =>
       prev === null ? null : (prev - 1 + FLAT_VISUALS.length) % FLAT_VISUALS.length
     );
   }, []);
 
   const showNext = useCallback(() => {
+    setDirection(1);
     setSelectedIndex((prev) =>
       prev === null ? null : (prev + 1) % FLAT_VISUALS.length
     );
@@ -342,31 +348,49 @@ export default function VisualMasonry() {
 
   return (
     <>
-      <div className="mb-6 flex items-center justify-between border-b border-[#211c17]/15 pb-3">
-        <span className="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-[#211c17]/55">
-          Selected Archive
+      <div className="mb-3 flex items-center justify-between">
+        <span className="font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-[#211c17]/50">
+          Archive
         </span>
-        <span className="font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-[#211c17]/60 tabular-nums">
+        <span className="font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-[#211c17]/50 tabular-nums">
           {String(FLAT_VISUALS.length).padStart(2, "0")} Works
         </span>
       </div>
 
-      {/* Responsive Flowbite-style masonry grid: 2 columns on mobile, 4 on desktop */}
+      <motion.div
+        aria-hidden="true"
+        initial={{ scaleX: 0 }}
+        animate={{ scaleX: 1 }}
+        transition={{ duration: 0.85, delay: 0.08, ease: EASE_LINE }}
+        style={{ originX: 0 }}
+        className="mb-6 h-px w-full bg-[#211c17]/20"
+      />
+
+      {/* Responsive masonry grid: 2 columns on mobile, 4 on desktop */}
       <div className="grid grid-cols-2 items-start gap-3 sm:gap-4 md:grid-cols-4">
         {VISUAL_COLUMNS.map((column, colIdx) => (
           <div key={colIdx} className="grid gap-3 sm:gap-4">
-            {column.map((item) => {
+            {column.map((item, rowIdx) => {
               const index = INDEX_BY_ID.get(item.id) ?? 0;
               return (
-                <button
+                <motion.button
                   key={item.id}
                   ref={(el) => {
                     triggerRefs.current[index] = el;
                   }}
                   type="button"
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: "some" }}
+                  whileTap={{ scale: 0.985 }}
+                  transition={{
+                    duration: 0.62,
+                    delay: Math.min((colIdx * 0.04) + (rowIdx < 2 ? rowIdx * 0.05 : 0), 0.18),
+                    ease: EASE_EDITORIAL,
+                  }}
                   onClick={() => openAt(index)}
                   aria-label={`View ${item.title} fullscreen`}
-                  className="group relative block w-full cursor-zoom-in overflow-hidden rounded-md border border-[#211c17]/12 bg-[#f0eadd] text-left transition-transform duration-200 ease-out active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#570b0b] focus-visible:ring-offset-2 focus-visible:ring-offset-[#e1dcc3] motion-reduce:transition-none"
+                  className="group relative block w-full cursor-zoom-in overflow-hidden bg-[#d8d2b8] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#570b0b] focus-visible:ring-offset-2 focus-visible:ring-offset-[#e1dcc3]"
                 >
                   <Image
                     src={item.src}
@@ -374,106 +398,128 @@ export default function VisualMasonry() {
                     width={item.width}
                     height={item.height}
                     sizes="(max-width: 767px) 50vw, (max-width: 1280px) 25vw, 310px"
-                    className="h-auto w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transition-none"
+                    className="h-auto w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transition-none"
                   />
 
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#211c17]/75 via-[#211c17]/15 to-transparent p-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 sm:p-4"
+                    className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#211c17]/75 via-[#211c17]/10 to-transparent p-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 sm:p-4"
                   >
-                    <span className="font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-[#e1dcc3]/75 tabular-nums">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="truncate font-serif text-lg leading-tight text-[#f5efe0] sm:text-xl">
+                    <span className="truncate font-serif text-lg leading-tight text-[#f5efe0] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-2 group-hover:translate-y-0 group-focus-visible:translate-y-0 sm:text-xl motion-reduce:transition-none">
                       {item.title}
                     </span>
                   </span>
-                </button>
+                </motion.button>
               );
             })}
           </div>
         ))}
       </div>
 
-      {/* Lightbox popup with blurred backdrop */}
-      {selectedItem && selectedIndex !== null && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={selectedItem.title}
-          onClick={closeLightbox}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#211c17]/65 p-4 backdrop-blur-xl animate-in fade-in duration-200 motion-reduce:animate-none sm:p-8"
-        >
-          {/* Close button */}
-          <button
-            ref={closeButtonRef}
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              closeLightbox();
-            }}
-            aria-label="Close image preview"
-            className="group absolute right-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#f5efe0]/25 bg-[#211c17]/55 text-[#f5efe0] backdrop-blur-md transition-all duration-200 hover:border-[#f5efe0]/60 hover:bg-[#570b0b] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5efe0] sm:right-6 sm:top-6"
+      {/* Lightbox */}
+      <AnimatePresence>
+        {selectedItem && selectedIndex !== null && (
+          <motion.div
+            key="lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedItem.title}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.24, ease: EASE_MICRO }}
+            onClick={closeLightbox}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#181410]/92 p-4 backdrop-blur-sm sm:p-8"
           >
-            <X className="h-4.5 w-4.5 transition-transform duration-200 group-hover:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
-          </button>
+            {/* Close button */}
+            <motion.button
+              ref={closeButtonRef}
+              type="button"
+              whileTap={{ scale: 0.9 }}
+              transition={{ duration: 0.14, ease: EASE_MICRO }}
+              onClick={(e) => {
+                e.stopPropagation();
+                closeLightbox();
+              }}
+              aria-label="Close image preview"
+              className="absolute right-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center text-[#f5efe0]/75 transition-colors hover:text-[#f5efe0] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#f5efe0] sm:right-6 sm:top-6"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </motion.button>
 
-          {/* Previous button */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              showPrev();
-            }}
-            aria-label="Previous image"
-            className="group absolute left-3 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#f5efe0]/25 bg-[#211c17]/55 text-[#f5efe0] backdrop-blur-md transition-all duration-200 hover:border-[#f5efe0]/60 hover:bg-[#570b0b] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5efe0] sm:left-6 sm:h-11 sm:w-11"
-          >
-            <ChevronLeft className="h-5 w-5 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
-          </button>
+            {/* Previous button */}
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.9 }}
+              transition={{ duration: 0.14, ease: EASE_MICRO }}
+              onClick={(e) => {
+                e.stopPropagation();
+                showPrev();
+              }}
+              aria-label="Previous image"
+              className="absolute left-3 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center text-[#f5efe0]/70 transition-colors hover:text-[#f5efe0] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#f5efe0] sm:left-6 sm:h-11 sm:w-11"
+            >
+              <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+            </motion.button>
 
-          {/* Next button */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              showNext();
-            }}
-            aria-label="Next image"
-            className="group absolute right-3 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#f5efe0]/25 bg-[#211c17]/55 text-[#f5efe0] backdrop-blur-md transition-all duration-200 hover:border-[#f5efe0]/60 hover:bg-[#570b0b] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5efe0] sm:right-6 sm:h-11 sm:w-11"
-          >
-            <ChevronRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
-          </button>
+            {/* Next button */}
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.9 }}
+              transition={{ duration: 0.14, ease: EASE_MICRO }}
+              onClick={(e) => {
+                e.stopPropagation();
+                showNext();
+              }}
+              aria-label="Next image"
+              className="absolute right-3 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center text-[#f5efe0]/70 transition-colors hover:text-[#f5efe0] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#f5efe0] sm:right-6 sm:h-11 sm:w-11"
+            >
+              <ChevronRight className="h-6 w-6" aria-hidden="true" />
+            </motion.button>
 
-          {/* Active artwork container */}
-          <figure
-            onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[90svh] max-w-[90vw] flex-col items-center gap-3 animate-in zoom-in-95 fade-in duration-200 motion-reduce:animate-none"
-          >
-            <Image
-              key={selectedItem.id}
-              src={selectedItem.src}
-              alt={selectedItem.alt}
-              width={selectedItem.width}
-              height={selectedItem.height}
-              sizes="90vw"
-              priority
-              className="max-h-[78svh] w-auto max-w-full rounded-md object-contain shadow-2xl ring-1 ring-[#f5efe0]/15"
-            />
-            <figcaption className="flex items-center gap-3 text-center text-[#f5efe0]">
-              <span className="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-[#f5efe0]/65 tabular-nums">
-                {String(selectedIndex + 1).padStart(2, "0")} /{" "}
-                {String(FLAT_VISUALS.length).padStart(2, "0")}
-              </span>
-              <span aria-hidden="true" className="text-[#f5efe0]/35">
-                ·
-              </span>
-              <span className="font-serif text-lg tracking-[-0.01em] sm:text-xl">
-                {selectedItem.title}
-              </span>
-            </figcaption>
-          </figure>
-        </div>
-      )}
+            {/* Active artwork container with directional transition */}
+            <AnimatePresence mode="wait" custom={direction}>
+              <motion.figure
+                key={selectedItem.id}
+                custom={direction}
+                initial={{
+                  opacity: 0,
+                  x: direction === 0 ? 0 : direction > 0 ? 28 : -28,
+                  scale: direction === 0 ? 0.97 : 1,
+                }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={{
+                  opacity: 0,
+                  x: direction === 0 ? 0 : direction > 0 ? -28 : 28,
+                  scale: direction === 0 ? 0.97 : 1,
+                }}
+                transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
+                onClick={(e) => e.stopPropagation()}
+                className="relative flex max-h-[90svh] max-w-[90vw] flex-col items-center gap-3"
+              >
+                <Image
+                  src={selectedItem.src}
+                  alt={selectedItem.alt}
+                  width={selectedItem.width}
+                  height={selectedItem.height}
+                  sizes="90vw"
+                  priority
+                  className="max-h-[78svh] w-auto max-w-full object-contain shadow-2xl"
+                />
+                <figcaption className="flex items-center gap-3 text-center text-[#f5efe0]">
+                  <span className="font-sans text-[10px] font-medium uppercase tracking-[0.2em] text-[#f5efe0]/55 tabular-nums">
+                    {String(selectedIndex + 1).padStart(2, "0")} /{" "}
+                    {String(FLAT_VISUALS.length).padStart(2, "0")}
+                  </span>
+                  <span className="font-serif text-lg tracking-[-0.01em] sm:text-xl">
+                    {selectedItem.title}
+                  </span>
+                </figcaption>
+              </motion.figure>
+            </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

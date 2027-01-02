@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Instrument_Serif, Noto_Sans } from "next/font/google
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import Navbar from "./components/Navbar";
+import MotionProvider from "./components/motion/MotionProvider";
 import { Analytics } from '@vercel/analytics/next';
 
 const instrumentSerif = Instrument_Serif({
@@ -48,8 +49,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap" rel="stylesheet" />
       </head>
       <body className="min-h-full flex flex-col bg-[#e1dcc3]">
-        <Navbar />
-        {children}
+        <MotionProvider>
+          <Navbar />
+          {children}
+        </MotionProvider>
         <Analytics />
       </body>
 

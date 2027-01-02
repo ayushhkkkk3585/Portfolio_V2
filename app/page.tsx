@@ -1,8 +1,6 @@
 import Hero from "./components/Hero";
-import Carousel from "./components/Carousel";
 import Experience from "./components/Experience";
 import ProjectSection from "./components/ProjectSection";
-import GoldenConnection from "./components/GoldenConnection";
 import Credo from "./components/Credo";
 import Footer from "./components/Footer";
 
@@ -13,8 +11,6 @@ export default function Home() {
       <Credo />
       <Experience />
       <ProjectSection />
-      {/* <Carousel /> */}
-      {/* <GoldenConnection /> */}
       <Footer />
     </main>
   );
